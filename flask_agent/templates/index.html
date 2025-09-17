@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AI-powered search engine aggregating results from multiple sources">
+    <title>AI Search Hub - Next-Gen Search Engine</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked@9.1.4/marked.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary-color: #8b5cf6;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --background-light: #f8fafc;
+            --background-dark: #0f172a;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-light: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-medium: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-large: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+
+        /* Dark mode styles */
+        [data-bs-theme="dark"] {
+            --background-light: #0f172a;
+            --background-dark: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #334155;
+        }
+
+        [data-bs-theme="dark"] body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        [data-bs-theme="dark"] .search-input {
+            background: var(--background-dark);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        [data-bs-theme="dark"] .search-input:focus {
+            background: var(--background-dark);
+            border-color: var(--primary-color);
+            color: var(--text-primary);
+        }
+
+        [data-bs-theme="dark"] .source-badge {
+            background: var(--background-dark);
+            border-color: var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        [data-bs-theme="dark"] .answer-container {
+            background: var(--background-dark);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        [data-bs-theme="dark"] .theme-toggle {
+            background: var(--background-dark);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+        [data-bs-theme="dark"] .error-container {
+            background: #1f2937;
+            border-color: #374151;
+            color: #f87171;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--background-light) 0%, #e2e8f0 100%);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+        }
+
+        /* Header and branding */
+        .header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-large);
+        }
+
+        .brand-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .brand-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 0;
+        }
+
+        /* Search form enhancements */
+        .search-container {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .search-input {
+            border: 2px solid var(--border-color);
+            border-radius: 2rem;
+            padding: 1rem 1.5rem;
+            font-size: 1.1rem;
+            box-shadow: var(--shadow-medium);
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(99, 102, 241, 0.25), var(--shadow-large);
+            transform: translateY(-2px);
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            border: none;
+            border-radius: 2rem;
+            padding: 1rem 2rem;
+            font-weight: 600;
+            box-shadow: var(--shadow-medium);
+            transition: all 0.3s ease;
+        }
+
+        .search-btn:hover {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--secondary-color) 100%);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-large);
+        }
+
+        /* Source indicators */
+        .source-indicators {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .source-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            box-shadow: var(--shadow-light);
+            transition: all 0.3s ease;
+        }
+
+        .source-badge.active {
+            border-color: var(--accent-color);
+            color: var(--accent-color);
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        /* Loading animation */
+        .loader-container {
+            display: none;
+            justify-content: center;
+            align-items: center;
+            margin: 2rem 0;
+        }
+
+        .custom-loader {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border-color);
+            border-top: 3px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            margin-top: 1rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Answer container */
+        .answer-container {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: white;
+            border-radius: 1rem;
+            box-shadow: var(--shadow-large);
+            border: 1px solid var(--border-color);
+            animation: fadeInUp 0.5s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .answer-container h1, .answer-container h2, .answer-container h3 {
+            color: var(--primary-color);
+            margin-top: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .answer-container p {
+            margin-bottom: 1rem;
+            line-height: 1.7;
+        }
+
+        .answer-container a {
+            color: var(--accent-color);
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .answer-container a:hover {
+            border-bottom-color: var(--accent-color);
+        }
+
+        .answer-container ul, .answer-container ol {
+            padding-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .answer-container li {
+            margin-bottom: 0.5rem;
+        }
+
+        .answer-container blockquote {
+            border-left: 4px solid var(--primary-color);
+            padding-left: 1rem;
+            margin: 1rem 0;
+            font-style: italic;
+            color: var(--text-secondary);
+        }
+
+        .answer-container code {
+            background: var(--background-light);
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+            font-size: 0.9em;
+        }
+
+        .answer-container pre {
+            background: var(--background-light);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        /* Theme toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow-medium);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: var(--shadow-large);
+        }
+
+        /* Error states */
+        .error-container {
+            background: #fef2f2;
+            border: 2px solid #fecaca;
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            color: #dc2626;
+        }
+
+        .error-container i {
+            margin-right: 0.5rem;
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .brand-title {
+                font-size: 2rem;
+            }
+
+            .search-input {
+                font-size: 1rem;
+                padding: 0.875rem 1.25rem;
+            }
+
+            .search-btn {
+                padding: 0.875rem 1.5rem;
+            }
+
+            .answer-container {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+
+            .source-indicators {
+                gap: 0.5rem;
+            }
+
+            .source-badge {
+                font-size: 0.8rem;
+                padding: 0.4rem 0.8rem;
+            }
+        }
+
+        /* Accessibility improvements */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus indicators */
+        .btn:focus,
+        .form-control:focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        /* Skip link for accessibility */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 6px;
+            background: var(--primary-color);
+            color: white;
+            padding: 8px;
+            text-decoration: none;
+            border-radius: 4px;
+            z-index: 1001;
+        }
+
+        .skip-link:focus {
+            top: 6px;
+        }
+
+        /* Search History Styles */
+        .search-history {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid var(--border-color);
+            border-top: none;
+            border-radius: 0 0 1rem 1rem;
+            box-shadow: var(--shadow-large);
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+
+        [data-bs-theme="dark"] .search-history {
+            background: var(--background-dark);
+            border-color: var(--border-color);
+        }
+
+        .search-history-item {
+            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .search-history-item:hover {
+            background: var(--background-light);
+        }
+
+        [data-bs-theme="dark"] .search-history-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .search-history-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-history-text {
+            flex: 1;
+            color: var(--text-primary);
+        }
+
+        .search-history-time {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-right: 0.5rem;
+        }
+
+        .search-history-delete {
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+
+        .search-history-delete:hover {
+            color: #dc2626;
+            background: rgba(220, 38, 38, 0.1);
+        }
+
+        .search-history-header {
+            padding: 0.75rem 1.5rem;
+            background: var(--background-light);
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        [data-bs-theme="dark"] .search-history-header {
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        .clear-history {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .clear-history:hover {
+            color: #dc2626;
+        }
+
+        /* Search Statistics */
+        .search-stats {
+            text-align: center;
+            margin: 1rem 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .search-time {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        /* Enhanced animations */
+        .pulse-animation {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Social sharing styles */
+        .share-container {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .share-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: 0.5rem;
+            background: white;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        [data-bs-theme="dark"] .share-btn {
+            background: var(--background-dark);
+            border-color: var(--border-color);
+        }
+
+        .share-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .share-btn.twitter:hover {
+            background: #1da1f2;
+            color: white;
+            border-color: #1da1f2;
+        }
+
+        .share-btn.linkedin:hover {
+            background: #0077b5;
+            color: white;
+            border-color: #0077b5;
+        }
+
+        .share-btn.copy:hover {
+            background: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Skip link for accessibility -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    
+    <!-- Theme toggle -->
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <i class="fas fa-moon" id="theme-icon"></i>
+    </button>
+
+    <!-- Header section -->
+    <header class="header">
+        <div class="container">
+            <div class="text-center">
+                <h1 class="brand-title">
+                    <i class="fas fa-search-plus me-3"></i>
+                    AI Search Hub
+                </h1>
+                <p class="brand-subtitle">
+                    Intelligent search powered by multiple AI sources and search engines
+                </p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main id="main-content" class="container-fluid px-3">
+        <!-- Search form -->
+        <div class="search-container">
+            <form id="query-form" role="search" aria-label="AI search form">
+                <div class="row g-3 align-items-center">
+                    <div class="col-12 col-md-9">
+                        <div class="position-relative">
+                            <input 
+                                class="form-control search-input" 
+                                type="text" 
+                                id="query" 
+                                name="query"
+                                placeholder="Ask me anything... (e.g., 'Latest AI developments', 'How to improve website UX')" 
+                                value="" 
+                                required
+                                aria-label="Search query"
+                                autocomplete="off"
+                            >
+                            <!-- Search History Dropdown -->
+                            <div class="search-history" id="search-history">
+                                <div class="search-history-header">
+                                    <span>Recent Searches</span>
+                                    <span class="clear-history" id="clear-history">Clear All</span>
+                                </div>
+                                <div id="history-items"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <button class="btn btn-primary search-btn w-100" type="submit" aria-label="Execute search">
+                            <i class="fas fa-search me-2"></i>
+                            Search
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Source indicators -->
+            <div class="source-indicators" role="status" aria-label="Search sources">
+                <span class="source-badge" id="google-badge">
+                    <i class="fab fa-google"></i>
+                    Google
+                </span>
+                <span class="source-badge" id="bing-badge">
+                    <i class="fab fa-microsoft"></i>
+                    Bing
+                </span>
+                <span class="source-badge" id="twitter-badge">
+                    <i class="fab fa-x-twitter"></i>
+                    X/Twitter
+                </span>
+                <span class="source-badge" id="reddit-badge">
+                    <i class="fab fa-reddit"></i>
+                    Reddit
+                </span>
+                <span class="source-badge" id="gpt-badge">
+                    <i class="fas fa-robot"></i>
+                    ChatGPT
+                </span>
+                <span class="source-badge" id="perplexity-badge">
+                    <i class="fas fa-brain"></i>
+                    Perplexity
+                </span>
+            </div>
+        </div>
+
+        <!-- Loading indicator -->
+        <div class="loader-container" id="loader-container" role="status" aria-label="Loading search results">
+            <div class="text-center">
+                <div class="custom-loader pulse-animation"></div>
+                <p class="loading-text">Searching across multiple sources...</p>
+            </div>
+        </div>
+
+        <!-- Search Statistics -->
+        <div class="search-stats" id="search-stats" style="display: none;">
+            <span>Search completed in <span class="search-time" id="search-time">0.0</span> seconds</span>
+        </div>
+
+        <!-- Answer container -->
+        <div id="answer" class="answer-section"></div>
+    </main>
+
+    <!-- Initial answer display (for server-side rendering) -->
+    {% if answer %}
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                const container = document.getElementById("answer");
+                const answerContent = {{ answer|tojson|safe }};
+                container.innerHTML = '<div class="answer-container">' + marked.parse(answerContent) + '</div>';
+                document.getElementById("answer").scrollIntoView({ behavior: 'smooth' });
+            });
+        </script>
+    {% endif %}
+
+    <script>
+        // Search History Management
+        class SearchHistory {
+            constructor() {
+                this.maxItems = 10;
+                this.storageKey = 'aiSearchHistory';
+            }
+            
+            getHistory() {
+                const history = localStorage.getItem(this.storageKey);
+                return history ? JSON.parse(history) : [];
+            }
+            
+            addSearch(query) {
+                const history = this.getHistory();
+                const timestamp = new Date().toISOString();
+                
+                // Remove duplicate if exists
+                const filtered = history.filter(item => item.query !== query);
+                
+                // Add new search at the beginning
+                filtered.unshift({ query, timestamp });
+                
+                // Keep only the most recent searches
+                const trimmed = filtered.slice(0, this.maxItems);
+                
+                localStorage.setItem(this.storageKey, JSON.stringify(trimmed));
+                this.renderHistory();
+            }
+            
+            removeSearch(query) {
+                const history = this.getHistory();
+                const filtered = history.filter(item => item.query !== query);
+                localStorage.setItem(this.storageKey, JSON.stringify(filtered));
+                this.renderHistory();
+            }
+            
+            clearHistory() {
+                localStorage.removeItem(this.storageKey);
+                this.renderHistory();
+            }
+            
+            formatTime(timestamp) {
+                const date = new Date(timestamp);
+                const now = new Date();
+                const diffMs = now - date;
+                const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+                const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
+                const diffMinutes = Math.floor(diffMs / (1000 * 60));
+                
+                if (diffDays > 0) return `${diffDays}d ago`;
+                if (diffHours > 0) return `${diffHours}h ago`;
+                if (diffMinutes > 0) return `${diffMinutes}m ago`;
+                return 'Just now';
+            }
+            
+            renderHistory() {
+                const history = this.getHistory();
+                const container = document.getElementById('history-items');
+                const historyDropdown = document.getElementById('search-history');
+                
+                if (history.length === 0) {
+                    container.innerHTML = '<div class="search-history-item"><span class="search-history-text">No recent searches</span></div>';
+                    return;
+                }
+                
+                container.innerHTML = history.map(item => `
+                    <div class="search-history-item slide-in" data-query="${item.query}">
+                        <span class="search-history-text">${item.query}</span>
+                        <span class="search-history-time">${this.formatTime(item.timestamp)}</span>
+                        <i class="fas fa-times search-history-delete" data-query="${item.query}"></i>
+                    </div>
+                `).join('');
+                
+                // Add event listeners
+                container.querySelectorAll('.search-history-item').forEach(item => {
+                    const query = item.dataset.query;
+                    if (query) {
+                        item.addEventListener('click', (e) => {
+                            if (!e.target.classList.contains('search-history-delete')) {
+                                document.getElementById('query').value = query;
+                                historyDropdown.style.display = 'none';
+                            }
+                        });
+                    }
+                });
+                
+                container.querySelectorAll('.search-history-delete').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        this.removeSearch(btn.dataset.query);
+                    });
+                });
+            }
+        }
+        
+        // Social Sharing Functions
+        function addSocialSharing(query, answer) {
+            const shareContainer = document.createElement('div');
+            shareContainer.className = 'share-container';
+            shareContainer.innerHTML = `
+                <span style="color: var(--text-secondary); font-size: 0.9rem; margin-right: 1rem;">Share this search:</span>
+                <a href="#" class="share-btn twitter" onclick="shareOnTwitter('${encodeURIComponent(query)}')">
+                    <i class="fab fa-twitter"></i> Twitter
+                </a>
+                <a href="#" class="share-btn linkedin" onclick="shareOnLinkedIn('${encodeURIComponent(query)}')">
+                    <i class="fab fa-linkedin"></i> LinkedIn
+                </a>
+                <a href="#" class="share-btn copy" onclick="copySearchLink('${encodeURIComponent(query)}')">
+                    <i class="fas fa-link"></i> Copy Link
+                </a>
+            `;
+            return shareContainer;
+        }
+        
+        function shareOnTwitter(query) {
+            const text = `Check out this AI search result: ${query}`;
+            const url = `${window.location.origin}?q=${query}`;
+            window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`, '_blank');
+        }
+        
+        function shareOnLinkedIn(query) {
+            const url = `${window.location.origin}?q=${query}`;
+            window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`, '_blank');
+        }
+        
+        function copySearchLink(query) {
+            const url = `${window.location.origin}?q=${query}`;
+            navigator.clipboard.writeText(url).then(() => {
+                // Show feedback
+                const btn = event.target.closest('.share-btn');
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                }, 2000);
+            });
+        }
+        
+        // Initialize search history
+        const searchHistory = new SearchHistory();
+        
+        // Theme management
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        
+        // Check for saved theme preference or default to 'light'
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-bs-theme', currentTheme);
+        updateThemeIcon(currentTheme);
+        
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-bs-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            
+            document.documentElement.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon(newTheme);
+        });
+        
+        function updateThemeIcon(theme) {
+            themeIcon.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        }
+
+        // Form handling with enhanced UX
+        const form = document.getElementById("query-form");
+        const loaderContainer = document.getElementById("loader-container");
+        const answerBox = document.getElementById("answer");
+        const queryInput = document.getElementById("query");
+        const submitButton = form.querySelector('button[type="submit"]');
+        const searchStats = document.getElementById('search-stats');
+        const searchTimeElement = document.getElementById('search-time');
+        const historyDropdown = document.getElementById('search-history');
+        
+        // Source badges
+        const sourceBadges = {
+            google: document.getElementById('google-badge'),
+            bing: document.getElementById('bing-badge'),
+            twitter: document.getElementById('twitter-badge'),
+            reddit: document.getElementById('reddit-badge'),
+            gpt: document.getElementById('gpt-badge'),
+            perplexity: document.getElementById('perplexity-badge')
+        };
+
+        // Search History Event Listeners
+        queryInput.addEventListener('focus', () => {
+            searchHistory.renderHistory();
+            if (searchHistory.getHistory().length > 0) {
+                historyDropdown.style.display = 'block';
+            }
+        });
+        
+        queryInput.addEventListener('blur', (e) => {
+            // Delay hiding to allow clicking on history items
+            setTimeout(() => {
+                if (!historyDropdown.contains(e.relatedTarget)) {
+                    historyDropdown.style.display = 'none';
+                }
+            }, 150);
+        });
+        
+        document.getElementById('clear-history').addEventListener('click', () => {
+            searchHistory.clearHistory();
+            historyDropdown.style.display = 'none';
+        });
+        
+        // Click outside to close history
+        document.addEventListener('click', (e) => {
+            if (!queryInput.contains(e.target) && !historyDropdown.contains(e.target)) {
+                historyDropdown.style.display = 'none';
+            }
+        });
+
+        // Simulate source activation during search
+        function simulateSourceActivation() {
+            const sources = Object.keys(sourceBadges);
+            let currentIndex = 0;
+            
+            const activateNext = () => {
+                if (currentIndex < sources.length) {
+                    sourceBadges[sources[currentIndex]].classList.add('active');
+                    currentIndex++;
+                    setTimeout(activateNext, 800 + Math.random() * 400); // Random delay
+                }
+            };
+            
+            activateNext();
+        }
+
+        function resetSourceBadges() {
+            Object.values(sourceBadges).forEach(badge => {
+                badge.classList.remove('active');
+            });
+        }
+
+        // Enhanced form submission
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const query = queryInput.value.trim();
+            if (!query) {
+                queryInput.focus();
+                return;
+            }
+
+            // Record search start time
+            const searchStartTime = Date.now();
+
+            // Reset UI state
+            answerBox.innerHTML = "";
+            resetSourceBadges();
+            searchStats.style.display = 'none';
+            historyDropdown.style.display = 'none';
+            
+            // Show loading state
+            loaderContainer.style.display = "flex";
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Searching...';
+            
+            // Start source activation simulation
+            simulateSourceActivation();
+
+            try {
+                const res = await fetch("/", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ query })
+                });
+
+                const data = await res.json();
+                
+                // Calculate search time
+                const searchTime = ((Date.now() - searchStartTime) / 1000).toFixed(1);
+                
+                // Hide loading state
+                loaderContainer.style.display = "none";
+                submitButton.disabled = false;
+                submitButton.innerHTML = '<i class="fas fa-search me-2"></i>Search';
+
+                if (data.answer) {
+                    // Add to search history
+                    searchHistory.addSearch(query);
+                    
+                    // Display results
+                    const answerContainer = document.createElement('div');
+                    answerContainer.className = 'answer-container';
+                    answerContainer.innerHTML = marked.parse(data.answer);
+                    
+                    // Add social sharing
+                    const shareContainer = addSocialSharing(query, data.answer);
+                    answerContainer.appendChild(shareContainer);
+                    
+                    answerBox.appendChild(answerContainer);
+                    
+                    // Show search statistics
+                    searchTimeElement.textContent = searchTime;
+                    searchStats.style.display = 'block';
+                    
+                    // Smooth scroll to answer
+                    setTimeout(() => {
+                        answerBox.scrollIntoView({ behavior: "smooth", block: "start" });
+                    }, 100);
+                    
+                    // Add search to browser history
+                    if (window.history && window.history.pushState) {
+                        const url = new URL(window.location);
+                        url.searchParams.set('q', query);
+                        window.history.pushState({}, '', url);
+                    }
+                } else {
+                    answerBox.innerHTML = `
+                        <div class="error-container">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <strong>Error:</strong> ${data.error || 'An unexpected error occurred. Please try again.'}
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                console.error('Search error:', err);
+                loaderContainer.style.display = "none";
+                submitButton.disabled = false;
+                submitButton.innerHTML = '<i class="fas fa-search me-2"></i>Search';
+                
+                answerBox.innerHTML = `
+                    <div class="error-container">
+                        <i class="fas fa-wifi"></i>
+                        <strong>Network Error:</strong> Unable to connect to the search service. Please check your connection and try again.
+                    </div>
+                `;
+            }
+        });
+
+        // Auto-focus search input on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            queryInput.focus();
+            
+            // Handle URL query parameter
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlQuery = urlParams.get('q');
+            if (urlQuery && !queryInput.value) {
+                queryInput.value = urlQuery;
+            }
+        });
+
+        // Enhanced keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + K to focus search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                queryInput.focus();
+                queryInput.select();
+            }
+            
+            // Escape to clear search or hide history
+            if (e.key === 'Escape') {
+                if (historyDropdown.style.display === 'block') {
+                    historyDropdown.style.display = 'none';
+                } else if (document.activeElement === queryInput) {
+                    queryInput.value = '';
+                }
+            }
+            
+            // Arrow keys for history navigation
+            if (historyDropdown.style.display === 'block') {
+                const historyItems = historyDropdown.querySelectorAll('.search-history-item[data-query]');
+                const currentSelected = historyDropdown.querySelector('.search-history-item.selected');
+                
+                if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    if (currentSelected) {
+                        currentSelected.classList.remove('selected');
+                        const next = currentSelected.nextElementSibling;
+                        if (next && next.dataset.query) {
+                            next.classList.add('selected');
+                        } else {
+                            historyItems[0]?.classList.add('selected');
+                        }
+                    } else {
+                        historyItems[0]?.classList.add('selected');
+                    }
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (currentSelected) {
+                        currentSelected.classList.remove('selected');
+                        const prev = currentSelected.previousElementSibling;
+                        if (prev && prev.dataset.query) {
+                            prev.classList.add('selected');
+                        } else {
+                            historyItems[historyItems.length - 1]?.classList.add('selected');
+                        }
+                    } else {
+                        historyItems[historyItems.length - 1]?.classList.add('selected');
+                    }
+                } else if (e.key === 'Enter' && currentSelected) {
+                    e.preventDefault();
+                    queryInput.value = currentSelected.dataset.query;
+                    historyDropdown.style.display = 'none';
+                    queryInput.focus();
+                }
+            }
+        });
+
+        // Input enhancements
+        queryInput.addEventListener('input', (e) => {
+            // Clear any previous error states
+            answerBox.querySelector('.error-container')?.remove();
+            
+            // Hide search stats when typing
+            searchStats.style.display = 'none';
+        });
+
+        // Add helpful placeholder rotation
+        const placeholders = [
+            "Ask me anything... (e.g., 'Latest AI developments')",
+            "Search across multiple sources... (e.g., 'Best practices for web design')",
+            "Get comprehensive answers... (e.g., 'Climate change solutions')",
+            "Find insights from various platforms... (e.g., 'Cryptocurrency trends')"
+        ];
+        
+        let placeholderIndex = 0;
+        setInterval(() => {
+            if (!queryInput.value && document.activeElement !== queryInput) {
+                placeholderIndex = (placeholderIndex + 1) % placeholders.length;
+                queryInput.placeholder = placeholders[placeholderIndex];
+            }
+        }, 5000);
+
+        // Performance monitoring (optional)
+        let searchStartTime;
+        form.addEventListener('submit', () => {
+            searchStartTime = Date.now();
+        });
+        
+        // Log performance metrics (can be sent to analytics)
+        window.addEventListener('load', () => {
+            if (searchStartTime) {
+                const searchDuration = Date.now() - searchStartTime;
+                console.log(`Search completed in ${searchDuration}ms`);
+            }
+        });
+    </script>
+</body>
+</html>
+
